@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Smart Inventory | Demand Forecasting</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/dashboard.css') }}">
+
+    <style>
+        .page-header {
+            margin-bottom: 25px;
+        }
+
+        .page-header h1 {
+            font-size: 28px;
+            font-weight: 800;
+        }
+
+        .page-header p {
+            color: #64748b;
+            margin-top: 8px;
+        }
+
+        .forecast-cards {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .forecast-card {
+            background: #ffffff;
+            padding: 23px;
+            border: 1px solid #e5eaf1;
+            border-radius: 14px;
+            box-shadow: 0 4px 20px rgba(15,23,42,0.04);
+        }
+
+        .forecast-card h3 {
+            font-size: 13px;
+            color: #64748b;
+            margin-bottom: 12px;
+        }
+
+        .forecast-card p {
+            font-size: 28px;
+            font-weight: 800;
+        }
+
+        .forecast-section {
+            background: #ffffff;
+            border: 1px solid #e5eaf1;
+            border-radius: 14px;
+            padding: 25px;
+            box-shadow: 0 4px 20px rgba(15,23,42,0.04);
+            margin-bottom: 25px;
+        }
+
+        .forecast-section h2 {
+            font-size: 19px;
+            margin-bottom: 8px;
+        }
+
+        .section-description {
+            font-size: 13px;
+            color: #64748b;
+            margin-bottom: 22px;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        .demand-badge {
+            display: inline-block;
+            padding: 6px 11px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .stable {
+            background: #eaf8ef;
+            color: #16a34a;
+        }
+
+        .low {
+            background: #fff5e5;
+            color: #d97706;
+        }
+
+        .critical {
+            background: #fff0f0;
+            color: #dc2626;
+        }
+
+        .out {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .restock {
+            background: #fff5e5;
+            color: #d97706;
+        }
+
+        .sufficient {
+            background: #eaf8ef;
+            color: #16a34a;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 30px;
+            color: #64748b;
+        }
+
+        @media(max-width: 1000px) {
+            .forecast-cards {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media(max-width: 600px) {
+            .forecast-cards {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="dashboard-container">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <h2>Smart Inventory</h2>
+
+        <nav>
+            <a href="/dashboard">Dashboard</a>
+            <a href="/products">Products</a>
+            <a href="/inventory">Inventory</a>
+            <a href="/sales">Sales</a>
+            <a href="/forecast" class="active">Demand Forecasting</a>
+            <a href="/stock-alerts">Stock Alerts</a>
+            <a href="/reorder-recommendations">Reorder Recommendations</a>
+            <a href="/reports">Reports</a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <a href="/logout" class="logout-btn">Logout</a>
+        </div>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <div class="page-header">
+            <h1>Demand Forecasting</h1>
+            <p>Analyze sales patterns and predict future inventory requirements.</p>
+        </div>
+
+        <!-- SUMMARY CARDS -->
+        <section class="forecast-cards">
+
+            <div class="forecast-card">
+                <h3>Products Analyzed</h3>
+                <p>{{ total_products }}</p>
+            </div>
+
+            <div class="forecast-card">
+                <h3>Total Units Sold</h3>
+                <p>{{ total_units_sold }}</p>
+            </div>
+
+            <div class="forecast-card">
+                <h3>Restock Recommendations</h3>
+                <p>{{ restock_count }}</p>
+            </div>
+
+        </section>
+
+        <!-- FORECAST TABLE -->
+        <section class="forecast-section">
+
+            <h2>Product Demand Analysis</h2>
+
+            <p class="section-description">
+                Seven-day demand prediction, stock coverage, and replenishment planning.
+                <br>
+                Forecast method: {{ forecast_method }}
+            </p>
+            <p style="color:red;font-weight:bold;">
+    Forecast records found: {{ products|length }}
+</p>
+<div class="table-container">
+
+    <table>
+
+        <thead>
+            <tr>
+                <th>Product ID</th>
+                <th>Product Name</th>
+                <th>Category</th>
+                <th>Current Stock</th>
+                <th>Total Sold</th>
+                <th>Daily Demand</th>
+                <th>7-Day Predicted Demand</th>
+                <th>Recommended Restock</th>
+                <th>Days Until Stockout</th>
+                <th>Stock Status</th>
+                <th>Recommendation</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            {% for product in products %}
+
+            <tr>
+                <td>{{ product.product_id }}</td>
+                <td>{{ product.product_name }}</td>
+                <td>{{ product.category }}</td>
+                <td>{{ product.quantity }}</td>
+                <td>{{ product.total_sold }}</td>
+                <td>{{ "%.2f"|format(product.daily_demand) }}</td>
+                <td>{{ "%.2f"|format(product.predicted_demand) }}</td>
+                <td><strong>{{ product.recommended_stock }}</strong></td>
+
+                <td>
+                    {% if product.days_until_stockout is not none %}
+                        {{ product.days_until_stockout }} days
+                    {% else %}
+                        N/A
+                    {% endif %}
+                </td>
+
+                <td>
+                    <span class="demand-badge
+                        {% if product.status == 'Out of Stock' %}out
+                        {% elif product.status == 'Critical' %}critical
+                        {% elif product.status == 'Low Stock' %}low
+                        {% elif product.status == 'Watch' %}low
+                        {% else %}stable{% endif %}">
+                        {{ product.status }}
+                    </span>
+                </td>
+
+                <td>{{ product.recommendation }}</td>
+            </tr>
+
+            {% else %}
+
+            <tr>
+                <td colspan="11" class="empty-state">
+                    No forecasting data available yet.
+                </td>
+            </tr>
+
+            {% endfor %}
+
+        </tbody>
+
+    </table>
+
+</div>
+            

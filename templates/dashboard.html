@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Smart Inventory | Dashboard</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/dashboard.css') }}">
+
+    <style>
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .header-actions a {
+            text-decoration: none;
+            padding: 10px 18px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .profile-btn {
+            background: #e8f3eb;
+            color: #245c3b;
+        }
+
+        .profile-btn:hover {
+            background: #d5e9da;
+        }
+
+        .header-logout-btn {
+            background: #245c3b;
+            color: white;
+        }
+
+        .header-logout-btn:hover {
+            background: #19452c;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="dashboard-container">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <h2>Smart Inventory</h2>
+
+        <nav>
+            <a href="/dashboard" class="active">Dashboard</a>
+            <a href="/products">Products</a>
+            <a href="/inventory">Inventory</a>
+            <a href="/sales">Sales</a>
+            <a href="/forecast">Demand Forecasting</a>
+            <a href="/stock-alerts">Stock Alerts</a>
+            <a href="/reorder-recommendations">Reorder Recommendations</a>
+            <a href="/reports">Reports</a>
+        </nav>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- HEADER -->
+        <header class="dashboard-header">
+
+            <div>
+                <h1>Dashboard</h1>
+                <p>Welcome to Smart Inventory Management System</p>
+            </div>
+
+            <div class="header-actions">
+                <a href="{{ url_for('admin_profile') }}" class="profile-btn">
+                    👤 Admin Profile
+                </a>
+
+                <a href="/logout" class="header-logout-btn">
+                    Logout
+                </a>
+            </div>
+
+        </header>
+
+        <!-- SUMMARY CARDS -->
+        <section class="summary-cards">
+
+            <div class="card">
+                <h3>Total Products</h3>
+                <p>{{ total_products }}</p>
+                <span>Products registered</span>
+            </div>
+
+            <div class="card">
+                <h3>Total Stock</h3>
+                <p>{{ total_stock }}</p>
+                <span>Units available</span>
+            </div>
+
+            <div class="card">
+                <h3>Total Sales</h3>
+                <p>₹{{ "%.2f"|format(total_revenue|float) }}</p>
+                <span>Total sales revenue</span>
+            </div>
+
+            <div class="card alert-card">
+                <h3>Low Stock Alerts</h3>
+                <p>{{ low_stock }}</p>
+                <span>Products need attention</span>
+            </div>
+
+        </section>
+
+        <!-- INVENTORY OVERVIEW -->
+        <section class="inventory-overview">
+
+            <h2>Inventory Overview</h2>
+
+            <div class="table-container">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Product Name</th>
+                            <th>Category</th>
+                            <th>Quantity</th>
+                            <th>Stock Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for product in dashboard_products %}
+
+                        <tr>
+
+                            <td>{{ product.product_name }}</td>
+
+                            <td>{{ product.category }}</td>
+
+                            <td>{{ product.quantity }}</td>
+
+                            <td>
+                                {% if product.quantity <= product.reorder_level %}
+
+                                    <span style="color: red; font-weight: bold;">
+                                        Low Stock
+                                    </span>
+
+                                {% else %}
+
+                                    <span style="color: green; font-weight: bold;">
+                                        In Stock
+                                    </span>
+
+                                {% endif %}
+                            </td>
+
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="4" style="text-align: center;">
+                                No products added yet.
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+</body>
+</html>

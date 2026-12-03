@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Smart Inventory | Inventory</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/dashboard.css') }}">
+
+    <style>
+        .page-header {
+            margin-bottom: 28px;
+        }
+
+        .page-header h1 {
+            font-size: 27px;
+            font-weight: 800;
+        }
+
+        .page-header p {
+            color: #64748b;
+            margin-top: 8px;
+            font-size: 14px;
+        }
+
+        .inventory-stats {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+
+        .inventory-card {
+            background: #ffffff;
+            padding: 22px;
+            border: 1px solid #e5eaf1;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(15,23,42,0.04);
+            transition: 0.2s ease;
+        }
+
+        .inventory-card:hover {
+            transform: translateY(-3px);
+        }
+
+        .inventory-card h3 {
+            color: #64748b;
+            font-size: 13px;
+            margin-bottom: 12px;
+        }
+
+        .inventory-card p {
+            font-size: 24px;
+            font-weight: 800;
+            color: #0f172a;
+            overflow-wrap: anywhere;
+        }
+
+        .value-card {
+            background: linear-gradient(135deg, #eff6ff, #ffffff);
+            border-color: #bfdbfe;
+        }
+
+        .value-card p {
+            color: #2563eb;
+        }
+
+        .inventory-section {
+            background: white;
+            padding: 25px;
+            border: 1px solid #e5eaf1;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(15,23,42,0.04);
+            margin-bottom: 25px;
+        }
+
+        .inventory-section h2 {
+            font-size: 18px;
+            margin-bottom: 22px;
+            color: #0f172a;
+        }
+
+        .highlight-card {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            background: linear-gradient(135deg, #eff6ff, #f8fafc);
+            border: 1px solid #dbeafe;
+            border-radius: 14px;
+            padding: 24px;
+            margin-bottom: 25px;
+        }
+
+        .highlight-card h3 {
+            color: #64748b;
+            font-size: 13px;
+            margin-bottom: 8px;
+        }
+
+        .highlight-card h2 {
+            margin: 0;
+            font-size: 23px;
+            color: #1d4ed8;
+        }
+
+        .highlight-card p {
+            margin-top: 8px;
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        .highlight-value {
+            font-size: 25px;
+            font-weight: 800;
+            color: #2563eb;
+        }
+
+        .stock-badge {
+            display: inline-block;
+            padding: 6px 11px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .badge-normal {
+            background: #eaf8ef;
+            color: #16a34a;
+        }
+
+        .badge-low {
+            background: #fff5e5;
+            color: #d97706;
+        }
+
+        .badge-out {
+            background: #fff0f0;
+            color: #dc2626;
+        }
+
+        .value-badge {
+            font-weight: 700;
+            color: #2563eb;
+        }
+
+        .category-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .category-card {
+            border: 1px solid #e5eaf1;
+            border-radius: 10px;
+            padding: 18px;
+            background: #ffffff;
+            transition: 0.2s ease;
+        }
+
+        .category-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 18px rgba(15,23,42,0.05);
+        }
+
+        .category-card h3 {
+            font-size: 14px;
+            color: #64748b;
+            margin-bottom: 10px;
+        }
+
+        .category-card p {
+            font-size: 21px;
+            font-weight: 800;
+            color: #2563eb;
+        }
+
+        .category-card small {
+            display: block;
+            color: #94a3b8;
+            margin-top: 7px;
+        }
+
+        .table-container {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 850px;
+        }
+
+        thead {
+            background: #f8fafc;
+        }
+
+        th {
+            padding: 14px 12px;
+            text-align: left;
+            color: #64748b;
+            font-size: 12px;
+            font-weight: 700;
+            border-bottom: 1px solid #e5eaf1;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 14px 12px;
+            text-align: left;
+            font-size: 13px;
+            color: #334155;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        tbody tr:hover {
+            background: #f8fafc;
+        }
+
+        .empty-row {
+            text-align: center;
+            padding: 30px;
+            color: #64748b;
+        }
+
+        .inventory-filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .inventory-filters input,
+        .inventory-filters select {
+            padding: 11px;
+            border: 1px solid #e5eaf1;
+            border-radius: 8px;
+            outline: none;
+            background: #ffffff;
+            color: #334155;
+        }
+
+        .inventory-filters input:focus,
+        .inventory-filters select:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37,99,235,0.1);
+        }
+
+        .inventory-filters input {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .reset-filter-btn {
+            padding: 11px 18px;
+            border: none;
+            border-radius: 8px;
+            background: #2563eb;
+            color: white;
+            cursor: pointer;
+            transition: 0.2s ease;
+        }
+
+        .reset-filter-btn:hover {
+            background: #1d4ed8;
+        }
+
+        .result-count {
+            font-size: 13px;
+            color: #64748b;
+            margin-bottom: 12px;
+        }
+
+        /* INVENTORY EXPORT BUTTON */
+
+        .inventory-export-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 11px 18px;
+            background: #2563eb;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 13px;
+            transition: 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .inventory-export-btn:hover {
+            background: #1d4ed8;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(37,99,235,0.2);
+        }
+
+        .inventory-section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .inventory-section-header h2 {
+            margin-bottom: 0;
+        }
+
+        @media(max-width: 1200px) {
+            .inventory-stats {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .category-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media(max-width: 600px) {
+            .inventory-stats,
+            .category-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .inventory-section {
+                padding: 16px;
+            }
+
+            .highlight-card {
+                padding: 18px;
+            }
+
+            .highlight-card h2 {
+                font-size: 19px;
+            }
+
+            .inventory-card p {
+                font-size: 22px;
+            }
+
+            .inventory-filters {
+                flex-direction: column;
+            }
+
+            .inventory-filters input,
+            .inventory-filters select,
+            .reset-filter-btn {
+                width: 100%;
+            }
+
+            .inventory-section-header {
+                align-items: flex-start;
+            }
+
+            .inventory-export-btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="dashboard-container">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <h2>Smart Inventory</h2>
+
+        <nav>
+            <a href="/dashboard">Dashboard</a>
+            <a href="/products">Products</a>
+            <a href="/inventory" class="active">Inventory</a>
+            <a href="/sales">Sales</a>
+           <a href="/forecast">Demand Forecasting</a>
+<a href="/stock-alerts">Stock Alerts</a>
+<a href="/reorder-recommendations">Reorder Recommendations</a>
+<a href="/reports">Reports</a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <a href="/logout" class="logout-btn">Logout</a>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <div class="page-header">
+            <h1>Inventory Management</h1>
+            <p>Monitor stock quantities, product availability and inventory valuation.</p>
+        </div>
+
+        <!-- SUMMARY CARDS -->
+        <section class="inventory-stats">
+
+            <div class="inventory-card">
+                <h3>Total Products</h3>
+                <p>{{ total_products }}</p>
+            </div>
+
+            <div class="inventory-card">
+                <h3>Total Stock Units</h3>
+                <p>{{ total_stock }}</p>
+            </div>
+
+            <div class="inventory-card">
+                <h3>Low Stock Products</h3>
+                <p>{{ low_stock }}</p>
+            </div>
+
+            <div class="inventory-card value-card">
+                <h3>Total Stock Value</h3>
+                <p id="totalStockValue">₹0.00</p>
+            </div>
+
+        </section>
+
+        <!-- HIGHEST VALUE PRODUCT -->
+        <section class="highlight-card">
+
+            <div>
+                <h3>Highest Value Inventory Product</h3>
+                <h2 id="highestProductName">Calculating...</h2>
+                <p id="highestProductInfo"></p>
+            </div>
+
+            <div>
+                <div class="highlight-value" id="highestProductValue">₹0.00</div>
+                <p>Current stock value</p>
+            </div>
+
+        </section>
+
+        <!-- CATEGORY-WISE STOCK VALUE -->
+        <section class="inventory-section">
+
+            <h2>Category-wise Stock Value</h2>
+
+            <div class="category-grid" id="categoryGrid">
+                <div class="empty-row">Calculating category values...</div>
+            </div>
+
+        </section>
+
+        <!-- PRODUCT-WISE INVENTORY TABLE -->
+        <section class="inventory-section">
+
+            <!-- SECTION HEADING AND EXPORT BUTTON -->
+            <div class="inventory-section-header">
+
+                <h2>Product-wise Stock Details</h2>
+
+                <a href="/export-inventory"
+                   class="inventory-export-btn">
+                    📥 Download Inventory CSV
+                </a>
+
+            </div>
+
+            <!-- SEARCH & FILTER -->
+            <div class="inventory-filters" id="inventoryFilters">
+
+                <input type="text"
+                       id="inventorySearch"
+                       placeholder="Search product name or ID...">
+
+                <select id="categoryFilter">
+                    <option value="">All Categories</option>
+                </select>
+
+                <select id="stockFilter">
+                    <option value="">All Stock Status</option>
+                    <option value="in-stock">In Stock</option>
+                    <option value="low-stock">Low Stock</option>
+                    <option value="out-of-stock">Out of Stock</option>
+                </select>
+
+                <select id="sortFilter">
+                    <option value="">Sort By</option>
+                    <option value="name">Product Name (A–Z)</option>
+                    <option value="price-low">Price (Low to High)</option>
+                    <option value="price-high">Price (High to Low)</option>
+                    <option value="quantity-low">Quantity (Low to High)</option>
+                    <option value="quantity-high">Quantity (High to Low)</option>
+                    <option value="value-high">Stock Value (High to Low)</option>
+                </select>
+
+                <button type="button"
+                        id="resetInventoryFilters"
+                        class="reset-filter-btn">
+                    Reset
+                </button>
+
+            </div>
+
+            <p id="inventoryResultCount" class="result-count"></p>
+
+            <div class="table-container">
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Product ID</th>
+                            <th>Product Name</th>
+                            <th>Category</th>
+                            <th>Unit Price</th>
+                            <th>Available Quantity</th>
+                            <th>Reorder Level</th>
+                            <th>Stock Value</th>
+                            <th>Stock Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="inventoryTableBody">
+
+                        {% for product in products %}
+
+                        <tr
+                            data-price="{{ product.price }}"
+                            data-quantity="{{ product.quantity }}"
+                            data-category="{{ product.category or 'Uncategorized' }}"
+                            data-name="{{ product.product_name }}"
+                            data-id="{{ product.product_id }}"
+                            data-reorder="{{ product.reorder_level }}"
+                        >
+                            <td>{{ product.product_id }}</td>
+                            <td>{{ product.product_name }}</td>
+                            <td>{{ product.category or 'Uncategorized' }}</td>
+                            <td>₹{{ "{:,.2f}".format(product.price|default(0)) }}</td>
+                            <td>{{ product.quantity }}</td>
+                            <td>{{ product.reorder_level }}</td>
+                            <td class="value-badge stock-value-cell">Calculating...</td>
+
+                            <td>
+                                {% if product.quantity == 0 %}
+                                    <span class="stock-badge badge-out">Out of Stock</span>
+                                {% elif product.quantity <= product.reorder_level %}
+                                    <span class="stock-badge badge-low">Low Stock</span>
+                                {% else %}
+                                    <span class="stock-badge badge-normal">In Stock</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="8" class="empty-row">
+                                No inventory records available.
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+                </table>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+<!-- INVENTORY JAVASCRIPT -->
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    // ==========================================
+    // INVENTORY VALUATION
+    // ==========================================
+
+    const inventoryRows = Array.from(
+        document.querySelectorAll("#inventoryTableBody tr[data-price]")
+    );
+
+    const formatter = new Intl.NumberFormat("en-IN", {
+        style: "currency",
+        currency: "INR",
+        minimumFractionDigits: 2
+    });
+
+    let totalValue = 0;
+    let highestProduct = null;
+    const categoryData = {};
+
+    inventoryRows.forEach(row => {
+
+        const price = parseFloat(row.dataset.price) || 0;
+        const quantity = parseInt(row.dataset.quantity) || 0;
+        const category = row.dataset.category || "Uncategorized";
+        const name = row.dataset.name || "Unknown Product";
+        const productId = row.dataset.id;
+
+        const stockValue = price * quantity;
+
+        totalValue += stockValue;
+
+        // Product stock value
+        const valueCell = row.querySelector(".stock-value-cell");
+
+        if (valueCell) {
+            valueCell.textContent = formatter.format(stockValue);
+        }
+
+        // Category totals
+        if (!categoryData[category]) {
+            categoryData[category] = {
+                stockValue: 0,
+                units: 0,
+                products: 0
+            };
+        }
+
+        categoryData[category].stockValue += stockValue;
+        categoryData[category].units += quantity;
+        categoryData[category].products += 1;
+
+        // Highest stock value product
+        if (!highestProduct || stockValue > highestProduct.stockValue) {
+            highestProduct = {
+                id: productId,
+                name: name,
+                category: category,
+                quantity: quantity,
+                stockValue: stockValue
+            };
+        }
+    });
+
+    // Total stock value
+    document.getElementById("totalStockValue").textContent =
+        formatter.format(totalValue);
+
+    // Highest value product
+    if (highestProduct) {
+
+        document.getElementById("highestProductName").textContent =
+            highestProduct.name;
+
+        document.getElementById("highestProductInfo").textContent =
+            highestProduct.category + " · " +
+            highestProduct.quantity + " units available";
+
+        document.getElementById("highestProductValue").textContent =
+            formatter.format(highestProduct.stockValue);
+
+    } else {
+
+        document.getElementById("highestProductName").textContent =
+            "No products available";
+
+        document.getElementById("highestProductInfo").textContent =
+            "Add products to see inventory valuation";
+
+        document.getElementById("highestProductValue").textContent =
+            formatter.format(0);
+    }
+
+    // Category-wise valuation
+    const categoryGrid = document.getElementById("categoryGrid");
+    categoryGrid.innerHTML = "";
+
+    const categoryNames = Object.keys(categoryData);
+
+    if (categoryNames.length === 0) {
+
+        categoryGrid.innerHTML =
+            '<div class="empty-row">No category valuation data available.</div>';
+
+    } else {
+
+        categoryNames.sort((a, b) =>
+            categoryData[b].stockValue - categoryData[a].stockValue
+        );
+
+        categoryNames.forEach(category => {
+
+            const data = categoryData[category];
+
+            const card = document.createElement("div");
+            card.className = "category-card";
+
+            const heading = document.createElement("h3");
+            const value = document.createElement("p");
+            const details = document.createElement("small");
+
+            heading.textContent = category;
+            value.textContent = formatter.format(data.stockValue);
+            details.textContent =
+                data.units + " units · " + data.products + " products";
+
+            card.appendChild(heading);
+            card.appendChild(value);
+            card.appendChild(details);
+
+            categoryGrid.appendChild(card);
+        });
+    }
+
+    // ==========================================
+    // INVENTORY SEARCH, FILTER & SORT
+    // ==========================================
+
+    const filterRows = Array.from(
+        document.querySelectorAll("#inventoryTableBody tr[data-price]")
+    );
+
+    const inventorySearch = document.getElementById("inventorySearch");
+    const categoryFilter = document.getElementById("categoryFilter");
+    const stockFilter = document.getElementById("stockFilter");
+    const sortFilter = document.getElementById("sortFilter");
+    const resetInventoryFilters =
+        document.getElementById("resetInventoryFilters");
+    const inventoryResultCount =
+        document.getElementById("inventoryResultCount");
+    const inventoryTableBody =
+        document.getElementById("inventoryTableBody");
+
+    const originalOrder = [...filterRows];
+
+    // Populate category dropdown
+    const uniqueCategories = [
+        ...new Set(filterRows.map(row => row.dataset.category).filter(Boolean))
+    ].sort();
+
+    uniqueCategories.forEach(category => {
+
+        const option = document.createElement("option");
+        option.value = category;
+        option.textContent = category;
+
+        categoryFilter.appendChild(option);
+    });
+
+    // Render filtered inventory
+    function renderInventoryRows() {
+
+        const searchText = inventorySearch.value.trim().toLowerCase();
+        const selectedCategory = categoryFilter.value;
+        const selectedStock = stockFilter.value;
+        const selectedSort = sortFilter.value;
+
+        let filteredRows = originalOrder.filter(row => {
+
+            const name = (row.dataset.name || "").toLowerCase();
+            const id = (row.dataset.id || "").toLowerCase();
+            const category = row.dataset.category || "";
+
+            const price = Number(row.dataset.price) || 0;
+            const quantity = Number(row.dataset.quantity) || 0;
+            const reorderLevel = Number(row.dataset.reorder) || 0;
+
+            // Search
+            const matchesSearch =
+                name.includes(searchText) || id.includes(searchText);
+
+            // Category
+            const matchesCategory =
+                !selectedCategory || category === selectedCategory;
+
+            // Stock status
+            let status;
+
+            if (quantity <= 0) {
+                status = "out-of-stock";
+            } else if (quantity <= reorderLevel) {
+                status = "low-stock";
+            } else {
+                status = "in-stock";
+            }
+
+            const matchesStock =
+                !selectedStock || status === selectedStock;
+
+            return matchesSearch && matchesCategory && matchesStock;
+        });
+
+        // Sorting
+        switch (selectedSort) {
+
+            case "name":
+                filteredRows.sort((a, b) =>
+                    (a.dataset.name || "").localeCompare(b.dataset.name || "")
+                );
+                break;
+
+            case "price-low":
+                filteredRows.sort((a, b) =>
+                    Number(a.dataset.price) - Number(b.dataset.price)
+                );
+                break;
+
+            case "price-high":
+                filteredRows.sort((a, b) =>
+                    Number(b.dataset.price) - Number(a.dataset.price)
+                );
+                break;
+
+            case "quantity-low":
+                filteredRows.sort((a, b) =>
+                    Number(a.dataset.quantity) - Number(b.dataset.quantity)
+                );
+                break;
+
+            case "quantity-high":
+                filteredRows.sort((a, b) =>
+                    Number(b.dataset.quantity) - Number(a.dataset.quantity)
+                );
+                break;
+
+            case "value-high":
+                filteredRows.sort((a, b) =>
+                    (Number(b.dataset.price) * Number(b.dataset.quantity)) -
+                    (Number(a.dataset.price) * Number(a.dataset.quantity))
+                );
+                break;
+
+            default:
+                filteredRows = originalOrder.filter(row =>
+                    filteredRows.includes(row)
+                );
+                break;
+        }
+
+        // Hide all rows first
+        originalOrder.forEach(row => {
+            row.style.display = "none";
+        });
+
+        // Display matching rows in sorted order
+        filteredRows.forEach(row => {
+            row.style.display = "";
+            inventoryTableBody.appendChild(row);
+        });
+
+        // Result count
+        if (inventoryResultCount) {
+            inventoryResultCount.textContent =
+                `Showing ${filteredRows.length} of ${originalOrder.length} products`;
+        }
+    }
+
+    // Event listeners
+    inventorySearch.addEventListener("input", renderInventoryRows);
+    categoryFilter.addEventListener("change", renderInventoryRows);
+    stockFilter.addEventListener("change", renderInventoryRows);
+    sortFilter.addEventListener("change", renderInventoryRows);
+
+    // Reset filters
+    resetInventoryFilters.addEventListener("click", function () {
+
+        inventorySearch.value = "";
+        categoryFilter.value = "";
+        stockFilter.value = "";
+        sortFilter.value = "";
+
+        renderInventoryRows();
+    });
+
+    // Initial rendering
+    renderInventoryRows();
+
+});
+</script>
+
+</body>
+</html>

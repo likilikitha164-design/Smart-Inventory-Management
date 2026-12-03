@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Profile | Smart Inventory</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/dashboard.css') }}">
+
+    <style>
+        .profile-container {
+            max-width: 750px;
+            margin: 30px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+        }
+
+        .profile-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .profile-avatar {
+            width: 85px;
+            height: 85px;
+            border-radius: 50%;
+            background: #e8f0ff;
+            color: #2563eb;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 35px;
+            font-weight: bold;
+            margin: 0 auto 15px;
+        }
+
+        .profile-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .detail-box {
+            background: #f7f9fc;
+            padding: 18px;
+            border-radius: 8px;
+        }
+
+        .detail-box label {
+            color: #666;
+            font-size: 13px;
+        }
+
+        .detail-box p {
+            margin-top: 8px;
+            font-weight: bold;
+            color: #222;
+        }
+
+        .profile-buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 25px;
+        }
+
+        .back-button, .edit-button {
+            display: inline-block;
+            padding: 10px 20px;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+        }
+
+        .back-button {
+            background: #2563eb;
+        }
+
+        .edit-button {
+            background: #198754;
+        }
+
+        @media(max-width: 600px) {
+            .profile-details {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="profile-container">
+
+    <div class="profile-header">
+        <div class="profile-avatar">
+            {{ admin.username[0]|upper }}
+        </div>
+
+        <h2>Admin Profile</h2>
+        <p>Smart Inventory Management System</p>
+    </div>
+
+    <div class="profile-details">
+
+        <div class="detail-box">
+            <label>Admin ID</label>
+            <p>{{ admin.admin_id }}</p>
+        </div>
+
+        <div class="detail-box">
+            <label>Username</label>
+            <p>{{ admin.username }}</p>
+        </div>
+
+        <div class="detail-box">
+            <label>Email / Registered ID</label>
+            <p>{{ admin.email or "Not provided" }}</p>
+        </div>
+
+        <div class="detail-box">
+            <label>Account Created</label>
+            <p>{{ admin.created_at }}</p>
+        </div>
+
+    </div>
+<div class="profile-buttons">
+
+    <a href="{{ url_for('dashboard') }}" class="back-button">
+        Back to Dashboard
+    </a>
+
+    <a href="{{ url_for('edit_admin_profile') }}" class="edit-button">
+        ✏️ Edit Profile
+    </a>
+
+    <a href="{{ url_for('change_password') }}" class="edit-button">
+        🔐 Change Password
+    </a>
+
+</div>
+</body>
+</html>

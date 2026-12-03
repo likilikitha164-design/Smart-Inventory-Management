@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Edit Product | Smart Inventory</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/dashboard.css') }}">
+
+    <style>
+        .edit-container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            max-width: 750px;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        .edit-container h2 {
+            color: #145c3b;
+            margin-bottom: 25px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+
+        .buttons {
+            margin-top: 25px;
+            display: flex;
+            gap: 12px;
+        }
+
+        .save-button,
+        .cancel-button {
+            padding: 12px 22px;
+            border: none;
+            border-radius: 6px;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .save-button {
+            background: #198754;
+            color: white;
+        }
+
+        .cancel-button {
+            background: #777;
+            color: white;
+        }
+
+        @media (max-width: 600px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+
+</head>
+
+<body>
+
+<div class="dashboard-container">
+
+    <aside class="sidebar">
+
+        <h2>Smart Inventory</h2>
+
+        <p class="sidebar-subtitle">Management System</p>
+
+        <nav>
+            <a href="/dashboard">Dashboard</a>
+            <a href="/products" class="active">Products</a>
+            <a href="#">Inventory</a>
+            <a href="#">Sales</a>
+            <a href="#">Demand Forecasting</a>
+            <a href="#">Stock Alerts</a>
+            <a href="#">Reports</a>
+        </nav>
+
+        <a href="/logout" class="logout">Logout</a>
+
+    </aside>
+
+
+    <main class="main-content">
+
+        <header class="topbar">
+
+            <div>
+                <h1>Edit Product</h1>
+                <p>Update your product information.</p>
+            </div>
+
+            <div class="admin-profile">
+                Admin
+            </div>
+
+        </header>
+
+
+        <section class="edit-container">
+
+            <h2>Update Product Details</h2>
+
+            <form method="POST">
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+                        <label>Product Name *</label>
+                        <input type="text"
+                               name="product_name"
+                               value="{{ product.product_name }}"
+                               required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Category</label>
+                        <input type="text"
+                               name="category"
+                               value="{{ product.category or '' }}">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Price (₹) *</label>
+                        <input type="number"
+                               name="price"
+                               min="0.01"
+                               step="0.01"
+                               value="{{ product.price }}"
+                               required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Available Quantity *</label>
+                        <input type="number"
+                               name="quantity"
+                               min="0"
+                               value="{{ product.quantity }}"
+                               required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Reorder Level *</label>
+                        <input type="number"
+                               name="reorder_level"
+                               min="0"
+                               value="{{ product.reorder_level }}"
+                               required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Supplier</label>
+                        <input type="text"
+                               name="supplier"
+                               value="{{ product.supplier or '' }}">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Expiry Date</label>
+                        <input type="date"
+                               name="expiry_date"
+                               value="{{ product.expiry_date.strftime('%Y-%m-%d') if product.expiry_date else '' }}">
+                    </div>
+
+                </div>
+
+                <div class="buttons">
+
+                    <button type="submit" class="save-button">
+                        Save Changes
+                    </button>
+
+                    <a href="/products" class="cancel-button">
+                        Cancel
+                    </a>
+
+                </div>
+
+            </form>
+
+        </section>
+
+        <footer>
+            Smart Inventory Management System
+        </footer>
+
+    </main>
+
+</div>
+
+</body>
+</html>

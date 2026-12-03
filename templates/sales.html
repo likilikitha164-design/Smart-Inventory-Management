@@ -1,0 +1,263 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Smart Inventory | Sales</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/dashboard.css') }}">
+
+    <style>
+        .page-header {
+            margin-bottom: 28px;
+        }
+
+        .page-header h1 {
+            font-size: 27px;
+            font-weight: 800;
+        }
+
+        .page-header p {
+            color: #64748b;
+            margin-top: 8px;
+            font-size: 14px;
+        }
+
+        .sales-layout {
+            display: grid;
+            grid-template-columns: minmax(280px, 350px) minmax(0, 1fr);
+            gap: 25px;
+            align-items: start;
+        }
+
+        .sales-form-card,
+        .sales-history-card {
+            background: white;
+            padding: 25px;
+            border: 1px solid #e5eaf1;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(15,23,42,0.04);
+        }
+
+        .sales-form-card h2,
+        .sales-history-card h2 {
+            font-size: 18px;
+            margin-bottom: 22px;
+        }
+
+        .sales-form-card form {
+            display: flex;
+            flex-direction: column;
+            gap: 17px;
+        }
+
+        .sales-form-card label {
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .sales-form-card input,
+        .sales-form-card select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #dce3ed;
+            border-radius: 8px;
+            outline: none;
+            font-size: 13px;
+        }
+
+        .sales-form-card input:focus,
+        .sales-form-card select:focus {
+            border-color: #4f7cff;
+            box-shadow: 0 0 0 3px rgba(79,124,255,0.12);
+        }
+
+        .record-sale-btn {
+            background: #4f7cff;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 13px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .record-sale-btn:hover {
+            background: #3b68ed;
+        }
+
+        .history-table th,
+        .history-table td {
+            padding: 13px 12px;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: #64748b;
+            padding: 30px;
+        }
+
+        @media(max-width: 1100px) {
+            .sales-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="dashboard-container">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <h2>Smart Inventory</h2>
+
+        <nav>
+            <a href="/dashboard">Dashboard</a>
+            <a href="/products">Products</a>
+            <a href="/inventory">Inventory</a>
+            <a href="/sales" class="active">Sales</a>
+           <a href="/forecast">Demand Forecasting</a>
+<a href="/stock-alerts">Stock Alerts</a>
+<a href="/reorder-recommendations">Reorder Recommendations</a>
+<a href="/reports">Reports</a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <a href="/logout" class="logout-btn">Logout</a>
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <div class="page-header">
+            <h1>Sales Management</h1>
+            <p>Record sales and monitor your sales transactions.</p>
+        </div>
+
+
+        <div class="sales-layout">
+
+            <!-- RECORD SALES FORM -->
+            <section class="sales-form-card">
+
+                <h2>Record New Sale</h2>
+
+                <form method="POST" action="/sales">
+
+                    <div>
+                        <label for="product_id">Select Product</label>
+
+                        <select name="product_id" id="product_id" required>
+                            <option value="">Choose a product</option>
+
+                            {% for product in products %}
+                            <option value="{{ product.product_id }}">
+                                {{ product.product_name }} — Stock: {{ product.quantity }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="quantity_sold">Quantity Sold</label>
+                        <input type="number"
+                               name="quantity_sold"
+                               id="quantity_sold"
+                               min="1"
+                               placeholder="Enter quantity"
+                               required>
+                    </div>
+
+                    <div>
+                        <label for="unit_price">Selling Price Per Unit (₹)</label>
+                        <input type="number"
+                               name="unit_price"
+                               id="unit_price"
+                               step="0.01"
+                               min="0.01"
+                               placeholder="Enter price"
+                               required>
+                    </div>
+
+                    <button type="submit" class="record-sale-btn">
+                        Record Sale
+                    </button>
+
+                </form>
+
+            </section>
+
+
+            <!-- SALES HISTORY -->
+            <section class="sales-history-card">
+
+                <h2>Sales History</h2>
+
+                <div class="table-container">
+
+                    <table class="history-table">
+
+                        <thead>
+                            <tr>
+                                <th>Sale ID</th>
+                                <th>Product</th>
+                                <th>Quantity Sold</th>
+                                <th>Unit Price</th>
+                                <th>Total Amount</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% for sale in sales %}
+
+                            <tr>
+                                <td>{{ sale.sale_id }}</td>
+                                <td>{{ sale.product_name }}</td>
+                                <td>{{ sale.quantity_sold }}</td>
+                                <td>₹{{ "%.2f"|format(sale.unit_price) }}</td>
+                                <td>₹{{ "%.2f"|format(sale.total_amount) }}</td>
+                                <td>{{ sale.sale_date }}</td>
+                            </tr>
+
+                            {% else %}
+
+                            <tr>
+                                <td colspan="6" class="empty-state">
+                                    No sales transactions recorded yet.
+                                </td>
+                            </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+        </div>
+
+    </main>
+
+</div>
+
+</body>
+</html>
+```
